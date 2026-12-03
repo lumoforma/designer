@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>کارت دیجیتال</title>
+    <link rel="icon" type="image/png" href="./logo.png">
+
+    <style>
+        /* --- تعریف فونت‌های اختصاصی پروژه --- */
+        @font-face {
+            font-family: 'Ghandom';
+            src: url('./fonts/Ghandom-WOFF2.woff2') format('woff2'),
+                 url('./fonts/Ghandom-WOFF.woff') format('woff'),
+                 url('./fonts/Ghandom-TTF.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'Vazir';
+            src: url('./fonts/Vazir.woff2') format('woff2'),
+                 url('./fonts/Vazir.woff') format('woff'),
+                 url('./fonts/Vazir.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        @font-face {
+            font-family: 'IRANSansWeb';
+            src: url('./fonts/IRANSansWeb.woff2') format('woff2'),
+                 url('./fonts/IRANSansWeb.woff') format('woff'),
+                 url('./fonts/IRANSansWeb.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505; /* پس‌زمینه مشکی لوکس */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Vazir', Tahoma, sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* --- صفحه اول / پری‌لودر لوکس و واکنش‌گرا --- */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000000 100%);
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 999;
+            padding: 20px; text-align: center;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .brand-logo {
+            width: 85px; height: 85px; max-width: 20vw; max-height: 20vw;
+            object-fit: contain; margin-bottom: 22px;
+            filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.15));
+            animation: floatLogo 3s ease-in-out infinite;
+        }
+
+        /* اعمال فونت گندم برای نام برند */
+        .brand-name {
+            font-family: 'Ghandom', sans-serif;
+            color: #ffffff;
+            font-size: clamp(26px, 6vw, 36px);
+            font-weight: normal;
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        /* اعمال فونت وزیر برای شعار */
+        .brand-slogan {
+            font-family: 'Vazir', sans-serif;
+            color: #888888;
+            font-size: clamp(13px, 3vw, 15px);
+            margin-bottom: 45px;
+            font-weight: 300;
+            max-width: 400px;
+            line-height: 1.7;
+        }
+
+        /* اعمال فونت ایران‌سنس و گرادیانت افقی متحرک برای متن شروع */
+        .interactive-text {
+            font-family: 'IRANSansWeb', sans-serif;
+            font-size: clamp(15px, 3.5vw, 18px);
+            font-weight: 600;
+            background: linear-gradient(90deg, #4facfe, #00f2fe, #ff0844, #ffb199, #4facfe);
+            background-size: 300% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: gradientMove 4s linear infinite, pulseText 2s ease-in-out infinite;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* انیمیشن نقاط متحرک */
+        .dots span {
+            animation: blinkDots 1.4s infinite both;
+        }
+        .dots span:nth-child(2) { animation-delay: 0.2s; }
+        .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes floatLogo {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% center; }
+            100% { background-position: 300% center; }
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.85; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.03); }
+        }
+
+        @keyframes blinkDots {
+            0% { opacity: 0.2; }
+            20% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        /* --- استایل کارت دیجیتال اصلی --- */
+        .scene {
+            width: 85vw;
+            max-width: 600px;
+            aspect-ratio: 1.6 / 1;
+            perspective: 1000px;
+            display: none; /* تا زمان لمس صفحه مخفی است */
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+
+        .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+        }
+
+        .front { transform: rotateY(180deg); }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- صفحه اول / پری‌لودر لوکس برند -->
+    <div id="preloader">
+        <img src="./logo.png" alt="Logo" class="brand-logo">
+        <div class="brand-name">دیزاینر</div>
+        <div class="brand-slogan">گام اول در مسیر دیجیتال</div>
+       
+        <div class="interactive-text">
+            <span>برای شروع لمس کنید</span>
+            <span class="dots"><span>.</span><span>.</span><span>.</span></span>
+        </div>
+    </div>
+
+    <!-- بدنه کارت دیجیتال -->
+    <div class="scene" id="cardScene">
+        <div class="card" id="card">
+            <div class="face back">
+                <img src="./back.png" alt="Back">
+            </div>
+            <div class="face front">
+                <img src="./front.png" alt="Front">
+            </div>
+        </div>
+    </div>
+
+<script>
+    // --- امنیت و مخفی‌سازی سورس ---
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.onkeydown = function(e) {
+        if (e.keyCode == 123) return false; // F12
+        if (e.ctrlKey && e.shiftKey && (e.keyCode == 73 || e.keyCode == 67 || e.keyCode == 74)) return false;
+        if (e.ctrlKey && e.keyCode == 85) return false; // Ctrl+U
+    };
+
+    let hasStarted = false;
+    const targetUrl = "https://webkoosh.arposoft.ir"; // آدرس سایت شما
+
+    // --- کلیک در هر جای صفحه (کلید طلایی ورود و عبور از فیلتر سافاری) ---
+    document.body.addEventListener('click', () => {
+        if (hasStarted) return;
+        hasStarted = true;
+
+        document.body.style.cursor = 'default';
+
+        // ۱. محو کردن نرم صفحه لودینگ
+        const preloader = document.getElementById('preloader');
+        preloader.style.opacity = '0';
+
+        setTimeout(() => {
+            preloader.style.display = 'none';
+            document.getElementById('cardScene').style.display = 'block';
+
+            // ۲. وقفه کوتاه و باوقار (۴۰۰ میلی‌ثانیه مکث بعد از محو شدن لودینگ)
+            setTimeout(() => {
+                const card = document.getElementById('card');
+                card.classList.add('flipped');
+            }, 400);
+
+            // ۳. دانلود خودکار (با تأخیر ۲ ثانیه بعد از شروع چرخش، یعنی وقتی کارت فیکس شد)
+            setTimeout(() => {
+                const link = document.createElement('a');
+                link.href = './front.png';
+                link.download = 'Designer-Card.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }, 2000);
+
+            // ۴. انتقال خودکار به وب‌سایت (تنظیم روی ۶ ثانیه برای تجربه‌ای آرام و بی‌نقص)
+            setTimeout(() => {
+                window.location.href = targetUrl;
+            }, 6000);
+
+        }, 800);
+    });
+
+    // انتقال فوری به سایت در صورت کلیک دستی کاربر روی کارت
+    document.getElementById('card').addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.location.href = targetUrl;
+    });
+</script>
+
+</body>
+</html>
+
